@@ -201,10 +201,17 @@ fn api_get(writer: &mut BufWriter<&UnixStream>, d: &Device) -> i32 {
       writeln!(writer, "last_handshake_time_nsec={}", stamp.subsec_nanos());
     }
 
-    let (_, tx_bytes, rx_bytes, ..) = p.tunnel.stats();
+    let (_, tx_bytes, rx_bytes, _, rtt) = p.tunnel.stats();
 
     writeln!(writer, "rx_bytes={}", rx_bytes);
     writeln!(writer, "tx_bytes={}", tx_bytes);
+
+    // YAT patch: expose the handshake round-trip time measured by the
+    // engine itself. Standard UAPI has no RTT field; the local control
+    // plane uses it to display link latency without an external ping.
+    if let Some(rtt_ms) = rtt {
+      writeln!(writer, "last_handshake_rtt_ms={}", rtt_ms);
+    }
   }
   0
 }

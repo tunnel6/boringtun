@@ -16,10 +16,13 @@ Local changes:
 - `src/noise/timers.rs`: setter for persistent keepalive, used by peer updates.
 - `src/device/api.rs`: reset parser state between peer sections and emit
   `last_handshake_time_sec/nsec` as Unix time, as required by the WireGuard UAPI.
-- `src/device/api.rs`: also emit `last_handshake_rtt_ms`, the handshake
-  round-trip time measured by the engine itself (`Tunn::stats`). Standard UAPI
-  has no RTT field; the YAT control plane uses it to display link latency
-  without spawning an external `ping` command.
+- `src/device/api.rs` (root crate): also emit `last_handshake_rtt_ms`, the
+  handshake round-trip time measured by the engine itself (`Tunn::stats`).
+  Standard UAPI has no RTT field; the YAT control plane uses it to display
+  link latency without spawning an external `ping` command. Cargo git
+  dependencies build the root crate only, so each patch must be mirrored in
+  the vendored `boringtun/` subtree (and vice versa) to keep both layouts in
+  sync.
 - `src/lib.rs`: crate-level `#![allow(...)]` for `deprecated`,
   `mismatched_lifetime_syntaxes`, `unused_variables`, `dead_code`, silencing
   upstream diagnostics from `ring::constant_time::verify_slices_are_equal`,
